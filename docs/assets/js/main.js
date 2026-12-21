@@ -1,17 +1,17 @@
-// Runs in <head> without defer so the saved theme applies before the first paint.
-const THEME_KEY = 'theme';
+// Runs in <head> without defer so the saved mode applies before the first paint.
+const MODE_KEY = 'mode';
 const root = document.documentElement;
 
-function readTheme() {
-  try { return localStorage.getItem(THEME_KEY); } catch { return null; }
+function savedMode() {
+  try { return localStorage.getItem(MODE_KEY); } catch { return null; }
 }
 
-function applyTheme(theme) {
-  if (theme === 'chalkboard') root.dataset.theme = 'chalkboard';
-  else delete root.dataset.theme;
+function applyMode() {
+  const systemDark = matchMedia('(prefers-color-scheme: dark)').matches;
+  root.dataset.mode = savedMode() ?? (systemDark ? 'chalkboard' : 'paper');
 }
 
-applyTheme(readTheme() ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'chalkboard' : 'paper'));
+applyMode();
 
 // <theme-switcher> adds its own button, so nothing dead shows when JavaScript is off.
 customElements.define('theme-switcher', class extends HTMLElement {
@@ -19,21 +19,29 @@ customElements.define('theme-switcher', class extends HTMLElement {
     if (this.button) return;
     this.button = document.createElement('button');
     this.button.type = 'button';
-    this.button.textContent = 'Chalkboard mode';
     this.button.addEventListener('click', () => {
-      const theme = root.dataset.theme === 'chalkboard' ? 'paper' : 'chalkboard';
-      applyTheme(theme);
-      try { localStorage.setItem(THEME_KEY, theme); } catch { /* the choice lasts for this page only */ }
+      root.dataset.mode = root.dataset.mode === 'chalkboard' ? 'paper' : 'chalkboard';
+      try { localStorage.setItem(MODE_KEY, root.dataset.mode); } catch { /* lasts for this page only */ }
       this.update();
     });
     this.append(this.button);
     this.update();
   }
 
+  // The label names the mode a click will switch to.
   update() {
-    this.button.setAttribute('aria-pressed', String(root.dataset.theme === 'chalkboard'));
+    this.button.textContent = root.dataset.mode === 'chalkboard' ? 'Paper mode' : 'Chalkboard mode';
   }
 });
+
+function refresh() {
+  applyMode();
+  document.querySelector('theme-switcher')?.update();
+}
+
+// Pages restored by the Back button, or open in another tab, pick up a change too.
+addEventListener('pageshow', (event) => { if (event.persisted) refresh(); });
+addEventListener('storage', (event) => { if (event.key === MODE_KEY) refresh(); });
 
 document.addEventListener('DOMContentLoaded', () => {
   document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
