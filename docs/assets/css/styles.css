@@ -1,290 +1,806 @@
-/* Dorjé Pradhan's notebook. No framework, no build step. */
+/*
+  Dorjé Pradhan's notebook. No framework and no build step: edit and refresh.
+
+  Contents
+    1. Fonts
+    2. Colors and sizes   change the look of the whole site here
+    3. Base               plain HTML elements
+    4. Layout             header, main, footer
+    5. Components         buttons, photo, project cards, notes, resume
+    6. Print              "Print or save as PDF" on the resume page
+
+  Keeping text on the graph paper
+    Each row of the paper is one --line tall. Heights, gaps and vertical
+    padding inside <main> add up to whole lines, so use calc(2 * var(--line))
+    rather than a number like 50px when you add space.
+*/
+
 @layer base, layout, components, print;
 
-@font-face { font-family: "Patrick Hand"; src: url("../fonts/patrick-hand-latin-400-normal.woff2") format("woff2"); font-display: swap; }
-@font-face { font-family: "Atkinson Hyperlegible"; src: url("../fonts/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2"); font-display: swap; }
-@font-face { font-family: "Atkinson Hyperlegible"; font-weight: 700; src: url("../fonts/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2"); font-display: swap; }
+/* ---------- 1. Fonts ---------- */
 
-/* Paper by default, chalkboard when <html data-mode="chalkboard">. */
+@font-face {
+  font-family: "Patrick Hand";
+  src: url("../fonts/patrick-hand-latin-400-normal.woff2") format("woff2");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  src: url("../fonts/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  font-weight: 700;
+  src: url("../fonts/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2");
+  font-display: swap;
+}
+
+/* ---------- 2. Colors and sizes ---------- */
+
 :root {
+  /* Fonts */
+  --hand: "Patrick Hand", "Comic Sans MS", cursive;
+  --body: "Atkinson Hyperlegible", system-ui, sans-serif;
+
+  /* Sizes */
+  --line: 1.75rem; /* height of one row of graph paper */
+  --baseline: 1.225rem; /* how far down each row the text sits */
+  --gutter: clamp(1.1rem, 5vw, 4.5rem); /* space at the left and right of the page */
+  --content-width: 76rem;
+
+  /* Colors that stay the same in both modes */
+  --navy: #1c2350;
+  --board: #21423a;
+
+  /* Paper mode */
   color-scheme: light;
   --page: #ffffff;
   --grid: #dcebf7;
   --margin-line: #ef8a9b;
-  --ink: #1c2350;
-  --text: #2a2d3d;
-  --card: #ffffff;
-  --card-edge: #1c2350;
+  --ink: var(--navy); /* headings and outlines */
+  --text: #2a2d3d; /* body text */
   --link: #1d3fb0;
-  --marker: #ffe45c;
+  --card: #ffffff;
+  --card-edge: var(--navy);
+  --marker: #ffe45c; /* highlighter and sticky notes */
   --pink: #e0478f;
   --teal: #109c96;
   --purple: #7450c8;
-  --shadow: rgb(28 35 80 / .18);
-  --tape: rgb(255 228 92 / .8);
-  --hand: "Patrick Hand", "Comic Sans MS", cursive;
-  --body: "Atkinson Hyperlegible", system-ui, sans-serif;
-  /* Every vertical size inside <main> is a whole number of lines, so text stays on the grid. */
-  --line: 1.75rem;
-  --baseline: 1.225rem; /* how far down each row the text sits */
-  --gutter: clamp(1.1rem, 5vw, 4.5rem);
+  --tape: rgb(255 228 92 / 0.8);
+  --shadow: rgb(28 35 80 / 0.18);
+
+  /* Chalkboard mode. main.js sets data-mode on <html>. */
+  &[data-mode="chalkboard"] {
+    color-scheme: dark;
+    --page: var(--board);
+    --grid: transparent;
+    --margin-line: transparent;
+    --ink: #fbf8ec;
+    --text: #e9ece2;
+    --link: #ffe680;
+    --card: #1a372f;
+    --card-edge: #dfe6d8;
+    --marker: #4d7263;
+    --pink: #ffa9c6;
+    --teal: #8fe3d8;
+    --purple: #cfbcff;
+    --tape: rgb(251 248 236 / 0.28);
+    --shadow: rgb(0 0 0 / 0.28);
+  }
 }
 
-:root[data-mode="chalkboard"] {
-  color-scheme: dark;
-  --page: #21423a;
-  --grid: transparent;
-  --margin-line: transparent;
-  --ink: #fbf8ec;
-  --text: #e9ece2;
-  --card: #1a372f;
-  --card-edge: #dfe6d8;
-  --link: #ffe680;
-  --marker: #4d7263;
-  --pink: #ffa9c6;
-  --teal: #8fe3d8;
-  --purple: #cfbcff;
-  --shadow: rgb(0 0 0 / .28);
-  --tape: rgb(251 248 236 / .28);
-}
+/* ---------- 3. Base ---------- */
 
 @layer base {
-  *, *::before, *::after { box-sizing: border-box; min-width: 0; }
-
-  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-
-  body {
-    margin: 0;
-    color: var(--text);
-    font: 1.0625rem/var(--line) var(--body);
-    background-color: var(--page);
-    display: flex; flex-direction: column; min-height: 100dvh;
-    overflow-x: clip;
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    min-width: 0;
   }
 
-  h1, h2, h3 {
+  html {
+    scroll-behavior: smooth;
+
+    @media (prefers-reduced-motion: reduce) {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    margin: 0;
+    overflow-x: clip;
+    background: var(--page);
+    color: var(--text);
+    font: 1.0625rem / var(--line) var(--body);
+  }
+
+  /*
+    "top" nudges each heading so its letters stand on the same line as the
+    body text. 0.365em is specific to Patrick Hand: change it if you change
+    the heading font.
+  */
+  h1,
+  h2,
+  h3 {
+    position: relative;
     margin: 0;
     color: var(--ink);
     font-family: var(--hand);
     font-weight: 400;
-    position: relative;
     text-wrap: balance;
   }
 
-  /* "top" moves each heading's baseline onto the body text's. .365 is Patrick Hand's own offset. */
-  h1, h2 { line-height: calc(2 * var(--line)); top: calc(var(--baseline) - .365em); }
-  h3 { line-height: var(--line); top: calc(var(--baseline) - var(--line) / 2 - .365em); }
-  h1 { font-size: 3.25rem; @media (max-width: 480px) { font-size: 2.7rem; } }
-  h2 { font-size: 2.4rem; @media (max-width: 480px) { font-size: 2.1rem; } }
-  h3 { font-size: 1.6rem; }
-  p { margin: 0; max-width: 64ch; }
-  ul { margin: 0; padding-left: 1.2rem; }
-  img, svg { display: block; max-width: 100%; height: auto; }
-  address { font-style: normal; }
-  a { color: var(--link); text-underline-offset: .2em; overflow-wrap: anywhere; }
-  a:hover { text-decoration-thickness: 3px; }
-  :focus-visible { outline: 3px solid var(--pink); outline-offset: 3px; }
+  h1,
+  h2 {
+    top: calc(var(--baseline) - 0.365em);
+    line-height: calc(2 * var(--line));
+  }
 
-  @media (prefers-reduced-motion: reduce) {
-    html { scroll-behavior: auto; }
-    * { transition: none !important; }
+  h1 {
+    font-size: 3.25rem;
+
+    @media (max-width: 480px) {
+      font-size: 2.7rem;
+    }
+  }
+
+  h2 {
+    font-size: 2.4rem;
+
+    @media (max-width: 480px) {
+      font-size: 2.1rem;
+    }
+  }
+
+  h3 {
+    top: calc(var(--baseline) - var(--line) / 2 - 0.365em);
+    font-size: 1.6rem;
+    line-height: var(--line);
+  }
+
+  p {
+    max-width: 64ch;
+    margin: 0;
+  }
+
+  ul {
+    margin: 0;
+    padding-left: 1.2rem;
+  }
+
+  figure {
+    margin: 0;
+  }
+
+  img,
+  svg {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  address {
+    font-style: normal;
+  }
+
+  a {
+    color: var(--link);
+    text-underline-offset: 0.2em;
+    overflow-wrap: anywhere;
+
+    &:hover {
+      text-decoration-thickness: 3px;
+    }
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--pink);
+    outline-offset: 3px;
   }
 }
 
+/* ---------- 4. Layout ---------- */
+
 @layer layout {
+  /* Hidden until someone reaches it with the Tab key. */
   .skip-link {
-    position: absolute; left: 1rem; top: -5rem; z-index: 2;
-    padding: .6rem 1rem; background: var(--marker); color: var(--ink);
-    &:focus { top: 1rem; }
+    position: absolute;
+    top: -5rem;
+    left: 1rem;
+    z-index: 1;
+    padding: 0.6rem 1rem;
+    background: var(--marker);
+    color: var(--ink);
+
+    &:focus {
+      top: 1rem;
+    }
   }
 
-  /* The cover of a composition book, with its label. */
+  /* The marbled cover of a composition book. It looks the same in both modes. */
   .site-header {
     padding: 1.1rem var(--gutter);
     background: #17181f url("../images/marble.webp") center / 640px;
-  }
 
-  .cover-label {
-    display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1.6rem;
-    max-width: 76rem; margin-inline: auto; padding: .5rem 1.2rem;
-    background: #fff; color: #1c2350;
-    border: 2px solid #1c2350; border-radius: 6px;
-    box-shadow: inset 0 0 0 4px #fff, inset 0 0 0 5px #1c2350;
-  }
+    /* The white label on the cover */
+    cover-label {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.3rem 1.6rem;
+      max-width: var(--content-width);
+      margin-inline: auto;
+      padding: 0.5rem 1.2rem;
+      border: 2px solid var(--navy);
+      border-radius: 6px;
+      background: white;
+      box-shadow:
+        inset 0 0 0 4px white,
+        inset 0 0 0 5px var(--navy);
 
-  .site-logo {
-    margin-right: auto; color: #1c2350; text-decoration: none;
-    font: 1.7rem/1.4 var(--hand);
-  }
+      @media (max-width: 480px) {
+        padding: 0.5rem 0.8rem 0.8rem;
+      }
+    }
 
-  .site-nav ul {
-    display: flex; flex-wrap: wrap; gap: 0 .2rem; margin: 0; padding: 0; list-style: none;
-    & li { margin: 0; }
-    & a {
-      display: block; padding: .55rem .6rem; color: #1c2350; text-decoration: none; font-size: 1rem;
-      &:hover { text-decoration: underline; }
-      &[aria-current="page"] { background: linear-gradient(transparent 55%, #ffe45c 55% 85%, transparent 85%); font-weight: 700; }
+    a {
+      color: var(--navy);
+      text-decoration: none;
+    }
+
+    .site-name {
+      margin-right: auto;
+      font: 1.7rem / 1.4 var(--hand);
+    }
+
+    nav {
+      ul {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 0.2rem;
+        padding: 0;
+        list-style: none;
+      }
+
+      a {
+        display: block;
+        padding: 0.55rem 0.6rem;
+        font-size: 1rem;
+
+        &:hover {
+          text-decoration: underline;
+        }
+
+        /* The page you are on, marked with highlighter */
+        &[aria-current="page"] {
+          background: linear-gradient(transparent 55%, #ffe45c 55% 85%, transparent 85%);
+          font-weight: 700;
+        }
+
+        @media (max-width: 480px) {
+          padding-inline: 0.4rem;
+          font-size: 0.95rem;
+        }
+      }
     }
   }
 
-  main { flex: 1 0 auto; width: 100%; position: relative;
+  main {
+    position: relative;
+    flex: 1 0 auto;
+    width: 100%;
     padding: calc(2 * var(--line)) var(--gutter);
-    /* The graph paper starts here, one line just under each row of text. */
+
+    /* Graph paper: the rows, then the columns */
     background:
       linear-gradient(var(--grid) 1px, transparent 1px) 0 calc(var(--baseline) + 3px) / 100% var(--line),
       linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / var(--line) 100%;
+
+    /* The red margin line */
+    &::before {
+      content: "";
+      position: absolute;
+      inset-block: 0;
+      left: calc(var(--gutter) * 0.55);
+      border-left: 2px solid var(--margin-line);
+    }
+
+    > * {
+      max-width: var(--content-width);
+      margin-inline: auto;
+    }
+
+    > * + * {
+      margin-top: calc(3 * var(--line));
+    }
+
+    > .page-header + * {
+      margin-top: calc(2 * var(--line));
+    }
   }
 
-  /* The red margin rule. */
-  main::before {
-    content: ""; position: absolute; inset-block: 0; left: calc(var(--gutter) * .55);
-    border-left: 2px solid var(--margin-line);
+  /* The title and introduction at the top of each page except Home */
+  .page-header {
+    display: grid;
+    gap: var(--line);
+
+    p {
+      font-size: 1.2rem;
+    }
   }
 
-  main > * { max-width: 76rem; margin-inline: auto; }
-  main > * + * { margin-top: calc(3 * var(--line)); }
-  main > .page-header + * { margin-top: calc(2 * var(--line)); }
-
-  .page-header { display: grid; gap: var(--line); & p { font-size: 1.2rem; } }
-
+  /* The top of the Home page: words on the left, photo on the right */
   .hero {
-    display: grid; align-items: start; gap: calc(2 * var(--line)) clamp(2rem, 5vw, 5rem);
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    @media (max-width: 800px) { grid-template-columns: minmax(0, 1fr); }
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    align-items: start;
+    gap: calc(2 * var(--line)) clamp(2rem, 5vw, 5rem);
+
+    @media (max-width: 800px) {
+      grid-template-columns: 1fr;
+    }
+
+    hero-text {
+      display: grid;
+      gap: var(--line);
+      padding-top: var(--line);
+    }
+
+    p {
+      font-size: 1.2rem;
+    }
   }
 
-  .hero-text { display: grid; gap: var(--line); padding-top: var(--line); & p { font-size: 1.2rem; } }
+  /* A story on the left with a sticky note on the right */
+  .story-and-note {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    align-items: start;
+    gap: calc(2 * var(--line)) clamp(2rem, 5vw, 4.5rem);
 
-  .section-head { margin-bottom: var(--line); }
+    @media (max-width: 800px) {
+      grid-template-columns: 1fr;
+    }
 
-  .split {
-    display: grid; gap: calc(2 * var(--line)) clamp(2rem, 5vw, 4.5rem);
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: start;
-    @media (max-width: 800px) { grid-template-columns: minmax(0, 1fr); }
-  }
-
-  .stack { display: grid; gap: var(--line); }
-
-  @media (max-width: 480px) {
-    .cover-label { padding: .5rem .8rem .8rem; }
-    .site-nav a { padding-inline: .4rem; font-size: .95rem; }
+    article {
+      display: grid;
+      gap: var(--line);
+    }
   }
 
   .site-footer {
-    display: flex; flex-wrap: wrap; gap: .5rem 2rem; justify-content: space-between;
-    padding: 1.6rem var(--gutter); border-top: 2px solid var(--ink); background: var(--page);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    padding: 1.6rem var(--gutter);
+    border-top: 2px solid var(--ink);
   }
 }
 
+/* ---------- 5. Components ---------- */
+
 @layer components {
-  .marked { background: linear-gradient(transparent 58%, var(--marker) 58% 92%, transparent 92%); }
-
-  .button-row { display: flex; flex-wrap: wrap; gap: 0 .8rem; margin: 0; padding: 0; list-style: none; }
-
-  .button, theme-switcher button {
-    display: inline-block; height: 2.75rem; margin-block: .375rem; padding: .4rem 1.1rem; cursor: pointer; vertical-align: top;
-    border: 2px solid var(--ink); border-radius: 14px 5px 12px 6px / 6px 12px 5px 14px;
-    background: var(--card); color: var(--ink); text-decoration: none;
-    font: 1.25rem/1.65rem var(--hand);
-    &:hover { background: var(--marker); }
+  /* Highlighter behind a few words */
+  mark {
+    background: linear-gradient(transparent 58%, var(--marker) 58% 92%, transparent 92%);
+    color: inherit;
   }
 
-  .button-primary { background: var(--ink); color: var(--page); &:hover { color: var(--ink); } }
-
-  theme-switcher:not(:defined) { display: none; }
+  /* Buttons, and links that look like buttons */
+  .button,
   theme-switcher button {
-    background: #21423a; color: #fff; border-color: #1c2350; font-size: 1.1rem;
-    &:hover { background: #2f5c51; }
-    [data-mode="chalkboard"] & { background: #fff; color: #1c2350; }
+    display: inline-block;
+    height: 2.75rem;
+    margin-block: 0.375rem;
+    padding: 0.4rem 1.1rem;
+    border: 2px solid var(--ink);
+    border-radius: 14px 5px 12px 6px / 6px 12px 5px 14px; /* slightly uneven, as if drawn */
+    background: var(--card);
+    color: var(--ink);
+    font: 1.25rem / 1.65rem var(--hand);
+    text-decoration: none;
+    vertical-align: top;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--marker);
+    }
   }
 
+  .button-primary {
+    background: var(--ink);
+    color: var(--page);
+
+    &:hover {
+      color: var(--ink);
+    }
+  }
+
+  .button-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.8rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* The button is added by main.js. It previews the mode you would switch to. */
+  theme-switcher button {
+    border-color: var(--navy);
+    background: var(--board);
+    color: white;
+    font-size: 1.1rem;
+
+    &:hover {
+      background: #2f5c51;
+    }
+
+    [data-mode="chalkboard"] & {
+      background: white;
+      color: var(--navy);
+
+      &:hover {
+        background: #ffe45c;
+      }
+    }
+  }
+
+  /* A printed photo, taped to the page */
   .photo {
-    position: relative; width: 100%; margin: 0 auto; padding: .875rem .875rem 0; max-width: 33rem; container-type: inline-size;
-    background: #fff; color: #1c2350; rotate: 2deg; box-shadow: 0 10px 24px var(--shadow);
+    container-type: inline-size;
+    position: relative;
+    width: 100%;
+    max-width: 33rem;
+    margin-inline: auto;
+    padding: 0.875rem 0.875rem 0;
+    background: white;
+    box-shadow: 0 10px 24px var(--shadow);
+    color: var(--navy);
+    rotate: 2deg;
+
+    /* The tape */
     &::before {
-      content: ""; position: absolute; top: -14px; left: 50%; width: 120px; height: 30px;
-      translate: -50% 0; rotate: -3deg; background: var(--tape);
+      content: "";
+      position: absolute;
+      top: -14px;
+      left: 50%;
+      width: 120px;
+      height: 30px;
+      background: var(--tape);
+      rotate: -3deg;
+      translate: -50% 0;
     }
-    /* The photo's natural height, rounded to whole lines. */
-    & img { width: 100%; height: round(66.9cqw, var(--line)); object-fit: cover; }
-    & figcaption { padding-bottom: .875rem; font: 1.35rem/var(--line) var(--hand); text-align: center; }
+
+    /* 66.9% of the width keeps the photo's shape. round() makes it whole lines. */
+    img {
+      width: 100%;
+      height: round(66.9cqw, var(--line));
+      object-fit: cover;
+    }
+
+    figcaption {
+      padding-bottom: 0.875rem;
+      font: 1.35rem / var(--line) var(--hand);
+      text-align: center;
+    }
   }
 
-  .project-list {
-    display: grid; gap: var(--line); margin: 0; padding: 0; list-style: none;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    @media (max-width: 700px) { grid-template-columns: minmax(0, 1fr); }
-    & li { margin: 0; display: grid; }
-  }
-
-  .project-card {
-    display: grid; grid-template-rows: auto 1fr; background: var(--card);
-    outline: 2px solid var(--card-edge); box-shadow: 5px 6px 0 var(--shadow);
-    & .text { display: grid; gap: .4375rem; padding: 1.3125rem 1.4rem; align-content: start; }
-  }
-
+  /* The drawing that goes with a project */
   .sketch {
-    display: grid; grid-template-rows: minmax(0, 1fr); place-items: center; height: calc(7 * var(--line)); padding: .8rem; overflow: hidden;
-    border-bottom: 2px solid var(--card-edge); background: var(--page); color: var(--ink);
-    & svg, & img { width: 100%; height: 100%; object-fit: contain; }
-    & svg {
-      fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round;
-      & text { fill: currentColor; stroke: none; font-family: var(--hand); font-size: 21px; }
-      & .pink { stroke: var(--pink); } & .teal { stroke: var(--teal); } & .purple { stroke: var(--purple); }
-      & .fill-marker { fill: var(--marker); }
-      & .fill-card { fill: var(--card); }
+    height: calc(7 * var(--line));
+    padding: 0.8rem;
+    background: var(--page);
+    color: var(--ink);
+
+    img,
+    svg {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    /* Pen strokes. Add these classes to a shape to color it. */
+    svg {
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+
+      .pink {
+        stroke: var(--pink);
+      }
+
+      .teal {
+        stroke: var(--teal);
+      }
+
+      .purple {
+        stroke: var(--purple);
+      }
+
+      .fill-marker {
+        fill: var(--marker);
+      }
+
+      .fill-page {
+        fill: var(--page);
+      }
+
+      text {
+        fill: currentColor;
+        stroke: none;
+        font-family: var(--hand);
+        font-size: 21px;
+
+        &.large {
+          font-size: 42px;
+        }
+      }
     }
   }
 
-  .project {
-    display: grid; gap: var(--line) clamp(1.5rem, 4vw, 3.5rem); align-items: start; scroll-margin-top: 1rem;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
-    & + & { margin-top: calc(2 * var(--line)); }
-    & .stack { gap: 0; }
-    & .stack > .meta + p, & .stack > * + h3, & .stack > ul + p { margin-top: var(--line); }
-    & .sketch { border: 0; outline: 2px solid var(--card-edge); box-shadow: 5px 6px 0 var(--shadow); }
-    @media (max-width: 800px) { grid-template-columns: minmax(0, 1fr); }
+  /* Home page: the grid of project cards */
+  .featured-work {
+    h2 {
+      margin-bottom: var(--line);
+    }
+
+    ul {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--line);
+      padding: 0;
+      list-style: none;
+
+      @media (max-width: 700px) {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    li {
+      display: grid;
+    }
   }
 
-  .meta { font-size: 1rem; color: var(--ink); font-weight: 700; }
+  /* Cards use outline instead of border because an outline takes up no space. */
+  .project-card {
+    display: grid;
+    align-content: start;
+    gap: 0.4375rem;
+    padding-bottom: 1.3125rem;
+    outline: 2px solid var(--card-edge);
+    background: var(--card);
+    box-shadow: 5px 6px 0 var(--shadow);
 
+    .sketch {
+      margin-bottom: 0.875rem;
+      box-shadow: 0 2px 0 var(--card-edge);
+    }
+
+    h3,
+    p {
+      margin-inline: 1.4rem;
+    }
+  }
+
+  /* Projects page: one project, with its sketch on the left */
+  .project {
+    display: grid;
+    grid-template-columns: 1fr 1.7fr;
+    align-items: start;
+    gap: var(--line) clamp(1.5rem, 4vw, 3.5rem);
+    scroll-margin-top: 1rem;
+
+    @media (max-width: 800px) {
+      grid-template-columns: 1fr;
+    }
+
+    & + & {
+      margin-top: calc(2 * var(--line));
+    }
+
+    .sketch {
+      outline: 2px solid var(--card-edge);
+      box-shadow: 5px 6px 0 var(--shadow);
+    }
+
+    project-details {
+      display: block;
+    }
+
+    h3,
+    ul + p,
+    .meta + p {
+      margin-top: var(--line);
+    }
+  }
+
+  /* Dates, tools and places under a heading */
+  .meta {
+    color: var(--ink);
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  /* A sticky note */
   .note {
-    padding: var(--line) 1.6rem; background: var(--marker); color: var(--ink); rotate: -1deg;
+    padding: var(--line) 1.6rem;
+    background: var(--marker);
     box-shadow: 4px 6px 0 var(--shadow);
-    & h2 { font-size: 1.8rem; }
+    color: var(--ink);
+    rotate: -1deg;
+
+    h2 {
+      font-size: 1.8rem;
+    }
   }
 
   .contact-methods {
-    display: grid; gap: var(--line); margin: 0; padding: 0; list-style: none; font-size: 1.2rem;
-    & strong { display: block; position: relative; top: calc(var(--baseline) - var(--line) / 2 - .365em); color: var(--ink); font: 1.5rem/var(--line) var(--hand); }
+    margin: 0;
+    font-size: 1.2rem;
+
+    dt {
+      position: relative;
+      top: calc(var(--baseline) - var(--line) / 2 - 0.365em);
+      color: var(--ink);
+      font: 1.5rem / var(--line) var(--hand);
+    }
+
+    dd {
+      margin: 0 0 var(--line);
+    }
   }
 
-  .resume section { display: grid; gap: var(--line); & + section { margin-top: calc(2 * var(--line)); } }
-  .resume section > h2 { box-shadow: 0 2px 0 var(--ink); }
-    .skills { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0 1.5rem; margin: 0;
-    & dt { font-weight: 700; color: var(--ink); } & dd { margin: 0; }
-    @media (max-width: 600px) { grid-template-columns: minmax(0, 1fr); & dd { margin-bottom: var(--line); } }
+  .resume {
+    section {
+      display: grid;
+      gap: var(--line);
+
+      & + section {
+        margin-top: calc(2 * var(--line));
+      }
+    }
+
+    h2 {
+      box-shadow: 0 2px 0 var(--ink); /* the rule under each section title */
+    }
   }
-  .print-only { display: none; }
+
+  .skills {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    column-gap: 1.5rem;
+    margin: 0;
+
+    @media (max-width: 600px) {
+      grid-template-columns: 1fr;
+    }
+
+    dt {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    dd {
+      margin: 0;
+
+      @media (max-width: 600px) {
+        margin-bottom: var(--line);
+      }
+    }
+  }
+
+  .print-only {
+    display: none;
+  }
 }
 
-/* "Print or save as PDF" on the resume page. */
+/* ---------- 6. Print ---------- */
+
 @layer print {
   @media print {
-    @page { margin: .5in .6in; }
-    :root, :root[data-mode="chalkboard"] { color-scheme: light; --ink: #000 !important; --text: #000 !important; --link: #000 !important; --page: #fff !important; --hand: var(--body) !important; }
-    body { font-size: 9.5pt; line-height: 1.32; }
-    .site-header, .site-footer, .skip-link, .no-print, main::before { display: none; }
-    main { padding: 0; background: none; }
-    main > * + *, .resume section + section { margin-top: 8pt; }
-    h1 { font-size: 18pt; } h1, h2, h3 { font-weight: 700; line-height: 1.32; top: 0; }
-    .resume section > h2 { font-size: 11.5pt; box-shadow: none; border-bottom: 1px solid #000; }
-    .resume h3 { font-size: 10pt; }
-    .resume section { gap: 5pt; } .resume article { break-inside: avoid; }
-    .page-header { gap: 2pt; } .page-header p { font-size: 9.5pt; }
-    li + li { margin-top: 1pt; } p { max-width: none; }
-    .meta { font-size: 9.5pt; font-weight: 400; }
-    .skills { gap: 1pt 10pt; }
-    .print-only { display: block; }
+    @page {
+      margin: 0.5in 0.6in;
+    }
+
+    /* Plain black on white, whichever mode is on */
+    :root {
+      --page: white !important;
+      --ink: black !important;
+      --text: black !important;
+      --link: black !important;
+      --hand: var(--body) !important;
+    }
+
+    .site-header,
+    .site-footer,
+    .skip-link,
+    .no-print {
+      display: none;
+    }
+
+    .print-only {
+      display: block;
+    }
+
+    body {
+      font-size: 9.5pt;
+      line-height: 1.32;
+    }
+
+    main {
+      padding: 0;
+      background: none;
+
+      &::before {
+        display: none;
+      }
+
+      > .page-header + * {
+        margin-top: 8pt;
+      }
+    }
+
+    h1,
+    h2,
+    h3 {
+      top: 0;
+      font-weight: 700;
+      line-height: 1.32;
+    }
+
+    h1 {
+      font-size: 18pt;
+    }
+
+    p {
+      max-width: none;
+    }
+
+    .page-header {
+      gap: 2pt;
+
+      p {
+        font-size: 9.5pt;
+      }
+    }
+
+    .meta {
+      font-size: 9.5pt;
+      font-weight: 400;
+    }
+
+    .resume {
+      section {
+        gap: 5pt;
+
+        & + section {
+          margin-top: 8pt;
+        }
+      }
+
+      article {
+        break-inside: avoid;
+      }
+
+      h2 {
+        border-bottom: 1px solid black;
+        box-shadow: none;
+        font-size: 11.5pt;
+      }
+
+      h3 {
+        font-size: 10pt;
+      }
+    }
   }
 }

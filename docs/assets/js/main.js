@@ -1,48 +1,77 @@
-// Runs in <head> without defer so the saved mode applies before the first paint.
+// Paper mode and chalkboard mode.
+//
+// The current mode is stored in two places:
+//   <html data-mode="...">  styles.css reads this to pick the colors
+//   localStorage            remembers the choice between pages and visits
+//
+// This file loads in <head> without "defer", so the right colors are in place
+// before the page first appears.
+
 const MODE_KEY = 'mode';
 const root = document.documentElement;
 
-function savedMode() {
-  try { return localStorage.getItem(MODE_KEY); } catch { return null; }
+function loadMode() {
+  try {
+    return localStorage.getItem(MODE_KEY);
+  } catch {
+    return null; // storage is blocked in some private windows
+  }
 }
 
+function saveMode(mode) {
+  try {
+    localStorage.setItem(MODE_KEY, mode);
+  } catch {
+    // Without storage, the choice lasts until the visitor leaves the page.
+  }
+}
+
+// Use the saved mode. On a first visit, match the visitor's system setting.
 function applyMode() {
-  const systemDark = matchMedia('(prefers-color-scheme: dark)').matches;
-  root.dataset.mode = savedMode() ?? (systemDark ? 'chalkboard' : 'paper');
+  const prefersDark = matchMedia('(prefers-color-scheme: dark)').matches;
+  root.dataset.mode = loadMode() ?? (prefersDark ? 'chalkboard' : 'paper');
 }
 
-applyMode();
-
-// <theme-switcher> adds its own button, so nothing dead shows when JavaScript is off.
-customElements.define('theme-switcher', class extends HTMLElement {
+// <theme-switcher> creates its own button, so visitors without JavaScript
+// don't see a button that does nothing.
+class ThemeSwitcher extends HTMLElement {
   connectedCallback() {
     if (this.button) return;
+
     this.button = document.createElement('button');
     this.button.type = 'button';
-    this.button.addEventListener('click', () => {
-      root.dataset.mode = root.dataset.mode === 'chalkboard' ? 'paper' : 'chalkboard';
-      try { localStorage.setItem(MODE_KEY, root.dataset.mode); } catch { /* lasts for this page only */ }
-      this.update();
-    });
+    this.button.addEventListener('click', () => this.switchMode());
     this.append(this.button);
-    this.update();
+    this.updateLabel();
   }
 
-  // The label names the mode a click will switch to.
-  update() {
+  switchMode() {
+    root.dataset.mode = root.dataset.mode === 'chalkboard' ? 'paper' : 'chalkboard';
+    saveMode(root.dataset.mode);
+    this.updateLabel();
+  }
+
+  // The label names the mode you would switch to.
+  updateLabel() {
     this.button.textContent = root.dataset.mode === 'chalkboard' ? 'Paper mode' : 'Chalkboard mode';
   }
-});
+}
 
 function refresh() {
   applyMode();
-  document.querySelector('theme-switcher')?.update();
+  document.querySelector('theme-switcher')?.updateLabel();
 }
 
-// Pages restored by the Back button, or open in another tab, pick up a change too.
-addEventListener('pageshow', (event) => { if (event.persisted) refresh(); });
-addEventListener('storage', (event) => { if (event.key === MODE_KEY) refresh(); });
+applyMode();
+customElements.define('theme-switcher', ThemeSwitcher);
 
+// Catch up if the mode changed on another page (Back button) or in another tab.
+addEventListener('pageshow', (event) => {
+  if (event.persisted) refresh();
+});
+addEventListener('storage', refresh);
+
+// The "Print or save as PDF" button on the resume page.
 document.addEventListener('DOMContentLoaded', () => {
-  document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+  document.querySelector('[data-print]')?.addEventListener('click', () => print());
 });

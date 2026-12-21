@@ -15,9 +15,9 @@
   <a class="skip-link" href="#main-content">Skip to main content</a>
 
   <header class="site-header">
-    <div class="cover-label">
-      <a class="site-logo" href="index.html">Dorjé Pradhan</a>
-      <nav class="site-nav" aria-label="Primary">
+    <cover-label>
+      <a class="site-name" href="index.html">Dorjé Pradhan</a>
+      <nav aria-label="Main">
         <ul>
           <li><a href="index.html">Home</a></li>
           <li><a href="projects.html" aria-current="page">Projects</a></li>
@@ -27,7 +27,7 @@
         </ul>
       </nav>
       <theme-switcher></theme-switcher>
-    </div>
+    </cover-label>
   </header>
 
   <main id="main-content">
@@ -36,20 +36,37 @@
       <p>Most of these were built with other people, so each one says what my part was.</p>
     </header>
 
-    <div>
+    <section aria-label="All projects">
       <article class="project" id="airport-finder">
-        <div class="sketch">
+        <figure class="sketch">
           <svg viewBox="0 0 400 200" role="img" aria-label="Sketch of a plane flying from a city to its nearest airport">
+            <!-- Ground -->
             <path d="M30 170h340"/>
-            <path class="fill-card" d="M42 170v-52h26v52M68 170V92h30v78M98 170v-40h24v40"/>
+
+            <!-- City: three buildings, then their windows -->
+            <path class="fill-page" d="M42 170v-52h26v52M68 170V92h30v78M98 170v-40h24v40"/>
             <path d="M50 130h8M50 146h8M78 106h10M78 122h10M78 138h10M106 142h8"/>
-            <path class="teal" stroke-dasharray="3 11" d="M92 78C140 10 240 10 304 92"/>
-            <path class="fill-marker" d="M192 22l58 12c10 3 12 11 3 13l-28 0-22 26-9-2 9-25-22-2-9 9-6-2 5-14-7-14 7 0 9 9 23 1-18-9z"/>
-            <path class="fill-card" d="M290 170v-48h16v48M280 122h36l-6-22h-24zM316 170v-26h46v26"/>
-            <path class="pink" d="M298 100V82M326 156h8M344 156h8"/>
+
+            <!-- Airport: antenna, control tower, terminal and its windows -->
+            <path class="pink" d="M298 100V84"/>
+            <path class="fill-page" d="M290 170v-48h16v48M280 122h36l-6-22h-24zM316 170v-26h46v26"/>
+            <path class="pink" d="M326 156h8M344 156h8"/>
+
+            <!-- Flight path -->
+            <path class="teal" stroke-dasharray="3 11" d="M88 78C140 34 246 34 296 76"/>
+
+            <!-- Plane, facing right: far wing, tail fin, body, near wing, tailplane, windows -->
+            <g transform="translate(196 46)">
+              <path class="fill-marker" d="M12-10L-4-26H-14L-8-10z"/>
+              <path class="fill-marker" d="M-32-10L-50-34H-60L-54-6z"/>
+              <path class="fill-marker" d="M-54-6Q-52-10-44-10H30Q48-9 54 2Q50 10 34 10H-26Q-46 8-54-6z"/>
+              <path class="fill-marker" d="M14 3L-14 32H-26L-12 3z"/>
+              <path d="M-38 0H-54"/>
+              <path d="M-20-3v.1M-8-3v.1M4-3v.1M16-3v.1M28-3v.1"/>
+            </g>
           </svg>
-        </div>
-        <div class="stack">
+        </figure>
+        <project-details>
           <h2>Airport Finder</h2>
           <p class="meta">Java, JavaScript, Cypress · team of three · fall 2026</p>
           <p>An extension for OpenRefine, an open-source tool for cleaning up messy data. It takes columns of cities and countries, looks up where they are with the GeoNames service, and finds the nearest of 86,000 airports. We built it by directing an AI coding agent under rules we wrote for it.</p>
@@ -61,20 +78,23 @@
             <li>Worked through a peer review that caught a hidden Unicode character of the kind used to disguise malicious code.</li>
           </ul>
           <p><a href="https://youtu.be/A1OwbDa2lY4">Watch the Airport Finder demo</a></p>
-        </div>
+        </project-details>
       </article>
 
       <article class="project" id="translate-column">
-        <div class="sketch">
+        <figure class="sketch">
           <svg viewBox="0 0 400 200" role="img" aria-label="Sketch of two speech bubbles, hola and hello, joined by an arrow">
-            <path class="fill-card" d="M34 40q0-14 14-14h112q14 0 14 14v56q0 14-14 14H86l-26 26 3-26H48q-14 0-14-14z"/>
+            <!-- Two speech bubbles -->
+            <path class="fill-page" d="M34 40q0-14 14-14h112q14 0 14 14v56q0 14-14 14H86l-26 26 3-26H48q-14 0-14-14z"/>
             <path class="fill-marker" d="M226 82q0-14 14-14h112q14 0 14 14v56q0 14-14 14h-13l3 26-26-26h-76q-14 0-14-14z"/>
-            <text x="104" y="82" text-anchor="middle" style="font-size:42px">hola</text>
-            <text x="296" y="124" text-anchor="middle" style="font-size:42px">hello</text>
+            <!-- Words -->
+            <text x="104" y="82" text-anchor="middle" class="large">hola</text>
+            <text x="296" y="124" text-anchor="middle" class="large">hello</text>
+            <!-- Arrow -->
             <path class="purple" d="M190 40c36-16 70-10 90 12M280 52l-4-18M280 52l-19-1"/>
           </svg>
-        </div>
-        <div class="stack">
+        </figure>
+        <project-details>
           <h2>Translate Column</h2>
           <p class="meta">Java, JavaScript, DeepL API · pair project · fall 2026</p>
           <p>Another OpenRefine feature. It translates a column of text into a new column and detects the language of each cell, so one list can mix several languages.</p>
@@ -85,21 +105,25 @@
             <li>Directed an AI coding agent to build it, with 14 automated tests against a mock server.</li>
             <li>Tested it by hand with a sample file in eight languages and with missing, invalid and real keys.</li>
           </ul>
-        </div>
+        </project-details>
       </article>
 
       <article class="project" id="idle">
-        <div class="sketch">
+        <figure class="sketch">
           <svg viewBox="0 0 400 200" role="img" aria-label="Sketch of a code editor with a list of functions and an arrow to one of them">
-            <path class="fill-card" d="M30 24h340v152H30z"/><path d="M30 50h340"/>
+            <!-- Editor window -->
+            <path class="fill-page" d="M30 24h340v152H30z"/><path d="M30 50h340"/>
             <circle cx="46" cy="37" r="4"/><circle cx="62" cy="37" r="4"/>
+            <!-- Lines of code -->
             <path d="M50 74h70M66 94h96M66 114h70M50 134h84M66 154h60"/>
+            <!-- List of symbols -->
             <path class="fill-marker" d="M230 68h118v88H230z"/>
             <text x="244" y="92">class Game</text><text x="258" y="118">start()</text><text x="258" y="144">reset()</text>
+            <!-- Arrow -->
             <path class="pink" d="M222 112c-22 0-26 2-44 2M178 114l13-9M178 114l13 9"/>
           </svg>
-        </div>
-        <div class="stack">
+        </figure>
+        <project-details>
           <h2>Go to Line and Go to Symbol</h2>
           <p class="meta">Python · pair projects, written by hand · fall 2026</p>
           <p>Two changes to IDLE, the editor that comes with Python. One makes the confusing Go to Line popup clear. The other adds a list of every class and function in a file, so you can jump straight to one.</p>
@@ -109,14 +133,14 @@
             <li>Replaced our first design when it failed on files with a syntax error, which is most files while you’re typing. The new version scans line by line.</li>
             <li>Fixed a dark mode bug that a reviewer spotted, and wrote unit tests for the editor side.</li>
           </ul>
-        </div>
+        </project-details>
       </article>
 
       <article class="project" id="let-me-cook">
-        <div class="sketch">
+        <figure class="sketch">
           <img src="assets/images/let-me-cook.webp" width="434" height="428" alt="Let Me Cook logo: a cartoon duck in a chef's hat holding a frying pan">
-        </div>
-        <div class="stack">
+        </figure>
+        <project-details>
           <h2>Let Me Cook</h2>
           <p class="meta">HTML, CSS, JavaScript, Jest · team project · spring 2025</p>
           <p>A recipe card web app. You can create, edit, filter and favorite recipes, and they’re saved in your own browser.</p>
@@ -127,21 +151,23 @@
             <li>Wrote some of the JavaScript for the home page.</li>
           </ul>
           <p><a href="https://github.com/doorjay/LMC2">See the Let Me Cook code</a> or <a href="https://youtu.be/E_IANp1SsKU">watch the team video</a></p>
-        </div>
+        </project-details>
       </article>
 
       <article class="project" id="playing-through-the-pandemic">
-        <div class="sketch">
+        <figure class="sketch">
           <svg viewBox="0 0 400 200" role="img" aria-label="Sketch of a game controller above a wavy line and a question mark">
+            <!-- Chart axes, player count and the start of the pandemic -->
             <path d="M40 20v156h330"/>
             <path class="pink" d="M52 150c30-4 50-10 76-12s34-52 62-66 32 20 60 18 60-22 104-40"/>
             <path class="teal" stroke-dasharray="4 9" d="M150 176V30"/>
-            <text x="160" y="56" style="font-size:36px">?</text>
+            <text x="160" y="56" class="large">?</text>
+            <!-- Game controller, its D-pad and its buttons -->
             <path class="fill-marker" d="M232 122h76c20 0 34 38 24 46-12 8-24-14-34-14h-56c-10 0-22 22-34 14-10-8 4-46 24-46z"/>
             <path d="M242 132v16M234 140h16M296 134v.1M306 143v.1"/>
           </svg>
-        </div>
-        <div class="stack">
+        </figure>
+        <project-details>
           <h2>Playing Through the Pandemic</h2>
           <p class="meta">Python, pandas · group project · winter 2026</p>
           <p>A data study of how people played games on Steam through the pandemic, using data from Steam250, SteamCharts and Kaggle.</p>
@@ -152,19 +178,33 @@
             <li>Worked on the analysis and charts.</li>
           </ul>
           <p><a href="https://youtu.be/HfqAc0Bp2z4">Watch the pandemic study video</a></p>
-        </div>
+        </project-details>
       </article>
 
       <article class="project" id="food-ratings">
-        <div class="sketch">
-          <svg viewBox="0 0 400 200" role="img" aria-label="Sketch of a bowl of noodles with a star rating">
-            <path class="fill-marker" d="M96 96h208c0 46-40 78-74 82h-60c-34-4-74-36-74-82z"/><path d="M82 96h236"/>
-            <path class="pink" d="M130 96c0-22 24-22 24 0s24 22 24 0 24-22 24 0 24 22 24 0 24-22 24 0"/>
-            <path d="M250 92l54-70M264 94l58-62"/>
-            <path class="teal" d="M150 60c-10-12 10-20 0-34M188 60c-10-12 10-20 0-34"/>
+        <figure class="sketch">
+          <svg viewBox="0 0 400 200" role="img" aria-label="Sketch of a steaming bowl of noodles with an egg and chopsticks">
+            <!-- Steam -->
+            <path class="teal" d="M152 46c-9-10 9-18 0-30M186 40c-9-10 9-18 0-30M220 46c-9-10 9-18 0-30"/>
+
+            <!-- Chopsticks, tucked behind the noodles -->
+            <path d="M248 84L312 18M262 88L330 30"/>
+
+            <!-- Noodles: the pile, then the loops -->
+            <path class="pink fill-page" d="M112 102C108 72 134 58 156 68C172 52 202 52 216 66C238 56 292 66 288 102"/>
+            <path class="pink" d="M126 100c0-24 32-24 32 0M136 100c0-10 12-10 12 0M168 100c0-34 44-34 44 0M179 100c0-18 22-18 22 0"/>
+
+            <!-- Half an egg -->
+            <ellipse class="fill-page" cx="248" cy="92" rx="25" ry="17"/>
+            <circle class="fill-marker" cx="248" cy="91" r="8"/>
+
+            <!-- Bowl: the side, the rim, then the foot -->
+            <path class="fill-marker" d="M96 100h208c0 42-34 74-70 78h-68c-36-4-70-36-70-78z"/>
+            <path d="M84 100h232"/>
+            <path class="fill-marker" d="M170 178l-6 12h72l-6-12z"/>
           </svg>
-        </div>
-        <div class="stack">
+        </figure>
+        <project-details>
           <h2>Food Ratings Recommender</h2>
           <p class="meta">Python · solo · fall 2025</p>
           <p>A model that predicts how someone will rate a recipe, trained on 1.1 million ratings from Food.com.</p>
@@ -173,9 +213,9 @@
             <li>Built and tested a matrix factorization model, which learns patterns in who likes what.</li>
             <li>Cut the test error (RMSE) by about 4%, from 1.39 to 1.33, compared with guessing the average rating.</li>
           </ul>
-        </div>
+        </project-details>
       </article>
-    </div>
+    </section>
   </main>
 
   <footer class="site-footer">
