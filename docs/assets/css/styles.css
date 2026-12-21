@@ -1,0 +1,282 @@
+/* Dorjé Pradhan's notebook. No framework, no build step. */
+@layer base, layout, components, print;
+
+@font-face { font-family: "Patrick Hand"; src: url("../fonts/patrick-hand-latin-400-normal.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("../fonts/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; font-weight: 700; src: url("../fonts/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2"); font-display: swap; }
+
+/* Paper by default, chalkboard when <html data-theme="chalkboard">. */
+:root {
+  color-scheme: light;
+  --page: #ffffff;
+  --grid: #dcebf7;
+  --margin-line: #ef8a9b;
+  --ink: #1c2350;
+  --text: #2a2d3d;
+  --card: #ffffff;
+  --card-edge: #1c2350;
+  --link: #1d3fb0;
+  --marker: #ffe45c;
+  --pink: #e0478f;
+  --teal: #109c96;
+  --purple: #7450c8;
+  --shadow: rgb(28 35 80 / .18);
+  --tape: rgb(255 228 92 / .8);
+  --hand: "Patrick Hand", "Comic Sans MS", cursive;
+  --body: "Atkinson Hyperlegible", system-ui, sans-serif;
+  --gutter: clamp(1.1rem, 5vw, 4.5rem);
+}
+
+:root[data-theme="chalkboard"] {
+  color-scheme: dark;
+  --page: #21423a;
+  --grid: transparent;
+  --margin-line: transparent;
+  --ink: #fbf8ec;
+  --text: #e9ece2;
+  --card: #1a372f;
+  --card-edge: #dfe6d8;
+  --link: #ffe680;
+  --marker: #4d7263;
+  --pink: #ffa9c6;
+  --teal: #8fe3d8;
+  --purple: #cfbcff;
+  --shadow: rgb(0 0 0 / .28);
+  --tape: rgb(251 248 236 / .28);
+}
+
+@layer base {
+  *, *::before, *::after { box-sizing: border-box; min-width: 0; }
+
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    color: var(--text);
+    font: 1.0625rem/1.6 var(--body);
+    background-color: var(--page);
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 28px 28px;
+    display: flex; flex-direction: column; min-height: 100dvh;
+    overflow-x: clip;
+  }
+
+  h1, h2, h3 {
+    margin: 0;
+    color: var(--ink);
+    font-family: var(--hand);
+    font-weight: 400;
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+
+  h1 { font-size: clamp(2.5rem, 6vw, 4rem); }
+  h2 { font-size: clamp(1.9rem, 4vw, 2.6rem); }
+  h3 { font-size: 1.6rem; }
+  p { margin: 0; max-width: 64ch; }
+  ul { margin: 0; padding-left: 1.2rem; }
+  li + li { margin-top: .4rem; }
+  img, svg { display: block; max-width: 100%; height: auto; }
+  address { font-style: normal; }
+  a { color: var(--link); text-underline-offset: .2em; overflow-wrap: anywhere; }
+  a:hover { text-decoration-thickness: 3px; }
+  :focus-visible { outline: 3px solid var(--pink); outline-offset: 3px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; }
+  }
+}
+
+@layer layout {
+  .skip-link {
+    position: absolute; left: 1rem; top: -5rem; z-index: 2;
+    padding: .6rem 1rem; background: var(--marker); color: var(--ink);
+    &:focus { top: 1rem; }
+  }
+
+  /* The cover of a composition book, with its label. */
+  .site-header {
+    padding: 1.1rem var(--gutter);
+    background: #17181f url("../images/marble.webp") center / 640px;
+  }
+
+  .cover-label {
+    display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1.6rem;
+    max-width: 76rem; margin-inline: auto; padding: .5rem 1.2rem;
+    background: #fff; color: #1c2350;
+    border: 2px solid #1c2350; border-radius: 6px;
+    box-shadow: inset 0 0 0 4px #fff, inset 0 0 0 5px #1c2350;
+  }
+
+  .site-logo {
+    margin-right: auto; color: #1c2350; text-decoration: none;
+    font: 1.7rem/1.4 var(--hand);
+  }
+
+  .site-nav ul {
+    display: flex; flex-wrap: wrap; gap: 0 .2rem; margin: 0; padding: 0; list-style: none;
+    & li { margin: 0; }
+    & a {
+      display: block; padding: .55rem .6rem; color: #1c2350; text-decoration: none; font-size: 1rem;
+      &:hover { text-decoration: underline; }
+      &[aria-current="page"] { background: linear-gradient(transparent 55%, #ffe45c 55% 85%, transparent 85%); font-weight: 700; }
+    }
+  }
+
+  main { flex: 1 0 auto; width: 100%; position: relative; padding: clamp(2rem, 5vw, 4rem) var(--gutter) 4rem; }
+
+  /* The red margin rule. */
+  main::before {
+    content: ""; position: absolute; inset-block: 0; left: calc(var(--gutter) * .55);
+    border-left: 2px solid var(--margin-line);
+  }
+
+  main > * { max-width: 76rem; margin-inline: auto; }
+  main > * + * { margin-top: clamp(3rem, 7vw, 5.5rem); }
+
+  .page-header { display: grid; gap: 1rem; & p { font-size: 1.2rem; } }
+
+  .hero {
+    display: grid; align-items: center; gap: 2.5rem clamp(2rem, 5vw, 5rem);
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    @media (max-width: 800px) { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  .hero-text { display: grid; gap: 1.2rem; & p { font-size: 1.2rem; } }
+
+  .section-head { display: grid; gap: .6rem; margin-bottom: 1.8rem; }
+
+  .split {
+    display: grid; gap: 2.5rem clamp(2rem, 5vw, 4.5rem);
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: start;
+    @media (max-width: 800px) { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  .stack { display: grid; gap: 1.1rem; }
+
+  @media (max-width: 480px) {
+    .cover-label { padding: .5rem .8rem .8rem; }
+    .site-nav a { padding-inline: .4rem; font-size: .95rem; }
+  }
+
+  .site-footer {
+    display: flex; flex-wrap: wrap; gap: .5rem 2rem; justify-content: space-between;
+    padding: 1.6rem var(--gutter); border-top: 2px solid var(--ink); background: var(--page);
+  }
+}
+
+@layer components {
+  .marked { background: linear-gradient(transparent 58%, var(--marker) 58% 92%, transparent 92%); }
+
+  .button-row { display: flex; flex-wrap: wrap; gap: .8rem; margin: 0; padding: 0; list-style: none; & li { margin: 0; } }
+
+  .button, theme-switcher button {
+    display: inline-block; min-height: 44px; padding: .5rem 1.1rem; cursor: pointer;
+    border: 2px solid var(--ink); border-radius: 14px 5px 12px 6px / 6px 12px 5px 14px;
+    background: var(--card); color: var(--ink); text-decoration: none;
+    font: 1.25rem/1.4 var(--hand);
+    &:hover { background: var(--marker); }
+  }
+
+  .button-primary { background: var(--ink); color: var(--page); &:hover { color: var(--ink); } }
+
+  theme-switcher:not(:defined) { display: none; }
+  theme-switcher button {
+    background: #21423a; color: #fff; border-color: #1c2350; font-size: 1.1rem;
+    &:hover { background: #2f5c51; }
+    &[aria-pressed="true"] { background: #fff; color: #1c2350; }
+  }
+
+  .photo {
+    position: relative; margin: 0 auto; padding: .8rem .8rem .5rem; max-width: 33rem;
+    background: #fff; color: #1c2350; rotate: 2deg; box-shadow: 0 10px 24px var(--shadow);
+    &::before {
+      content: ""; position: absolute; top: -14px; left: 50%; width: 120px; height: 30px;
+      translate: -50% 0; rotate: -3deg; background: var(--tape);
+    }
+    & figcaption { padding: .4rem .2rem 0; font: 1.35rem/1.3 var(--hand); text-align: center; }
+  }
+
+  .project-list {
+    display: grid; gap: 1.8rem; margin: 0; padding: 0; list-style: none;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    @media (max-width: 700px) { grid-template-columns: minmax(0, 1fr); }
+    & li { margin: 0; display: grid; }
+  }
+
+  .project-card {
+    display: grid; grid-template-rows: auto 1fr; background: var(--card);
+    border: 2px solid var(--card-edge); box-shadow: 5px 6px 0 var(--shadow);
+    & .text { display: grid; gap: .7rem; padding: 1.2rem 1.4rem 1.4rem; align-content: start; }
+  }
+
+  .sketch {
+    display: grid; grid-template-rows: minmax(0, 1fr); place-items: center; height: 13rem; padding: .8rem; overflow: hidden;
+    border-bottom: 2px solid var(--card-edge); background: var(--page); color: var(--ink);
+    & svg, & img { width: 100%; height: 100%; object-fit: contain; }
+    & svg {
+      fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round;
+      & text { fill: currentColor; stroke: none; font-family: var(--hand); font-size: 21px; }
+      & .pink { stroke: var(--pink); } & .teal { stroke: var(--teal); } & .purple { stroke: var(--purple); }
+      & .fill-marker { fill: var(--marker); }
+      & .fill-card { fill: var(--card); }
+    }
+  }
+
+  .project {
+    display: grid; gap: 1.6rem clamp(1.5rem, 4vw, 3.5rem); align-items: start; scroll-margin-top: 1rem;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
+    & + & { margin-top: 3.5rem; }
+    & .sketch { border: 2px solid var(--card-edge); box-shadow: 5px 6px 0 var(--shadow); }
+    & h2 { font-size: clamp(1.8rem, 3.5vw, 2.3rem); }
+    & h3 { font-size: 1.4rem; }
+    @media (max-width: 800px) { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  .meta { font-size: 1rem; color: var(--ink); font-weight: 700; }
+
+  .note {
+    padding: 1.4rem 1.6rem; background: var(--marker); color: var(--ink); rotate: -1deg;
+    box-shadow: 4px 6px 0 var(--shadow);
+    & h2 { font-size: 1.8rem; margin-bottom: .7rem; }
+  }
+
+  .contact-methods {
+    display: grid; gap: 1rem; margin: 0; padding: 0; list-style: none; font-size: 1.2rem;
+    & li { margin: 0; } & strong { display: block; color: var(--ink); font: 1.5rem/1.3 var(--hand); }
+  }
+
+  .resume section { display: grid; gap: 1.2rem; & + section { margin-top: 2.4rem; } }
+  .resume section > h2 { padding-bottom: .3rem; border-bottom: 2px solid var(--ink); }
+  .resume article { display: grid; gap: .5rem; }
+  .resume h3 { font-size: 1.45rem; }
+  .skills { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .5rem 1.5rem; margin: 0;
+    & dt { font-weight: 700; color: var(--ink); } & dd { margin: 0; }
+    @media (max-width: 600px) { grid-template-columns: minmax(0, 1fr); gap: .1rem; & dd { margin-bottom: .7rem; } }
+  }
+  .print-only { display: none; }
+}
+
+/* "Print or save as PDF" on the resume page. */
+@layer print {
+  @media print {
+    @page { margin: .5in .6in; }
+    :root, :root[data-theme="chalkboard"] { color-scheme: light; --ink: #000 !important; --text: #000 !important; --link: #000 !important; --page: #fff !important; --hand: var(--body) !important; }
+    body { background: none; font-size: 9.5pt; line-height: 1.32; }
+    .site-header, .site-footer, .skip-link, .no-print, main::before { display: none; }
+    main { padding: 0; }
+    main > * + *, .resume section + section { margin-top: 8pt; }
+    h1 { font-size: 18pt; } h1, h2, h3 { font-weight: 700; }
+    .resume section > h2 { font-size: 11.5pt; border-width: 1px; }
+    .resume h3 { font-size: 10pt; }
+    .resume section { gap: 5pt; } .resume article { gap: 1pt; break-inside: avoid; }
+    .page-header { gap: 2pt; } .page-header p { font-size: 9.5pt; }
+    li + li { margin-top: 1pt; } p { max-width: none; }
+    .meta { font-size: 9.5pt; font-weight: 400; }
+    .skills { gap: 1pt 10pt; }
+    .print-only { display: block; }
+  }
+}
