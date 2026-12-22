@@ -381,14 +381,24 @@
     gap: var(--line);
 
     photo-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: calc(2 * var(--line)) clamp(1.5rem, 4vw, 3.5rem);
       margin-top: var(--line);
+    }
+  }
 
-      @media (max-width: 800px) {
-        grid-template-columns: 1fr;
-      }
+  /* Three across. Any of the three can be an article instead of a photo. */
+  photo-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    align-items: start;
+    gap: calc(2 * var(--line)) clamp(1.5rem, 4vw, 3.5rem);
+
+    @media (max-width: 800px) {
+      grid-template-columns: 1fr;
+    }
+
+    article {
+      display: grid;
+      gap: var(--line);
     }
   }
 
