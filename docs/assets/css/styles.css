@@ -358,7 +358,7 @@
     }
   }
 
-  /* A story on the left with a sticky note on the right */
+  /* A story on the left with a sticky note or a photo on the right */
   .story-and-note {
     display: grid;
     grid-template-columns: 1.4fr 1fr;
@@ -372,6 +372,23 @@
     article {
       display: grid;
       gap: var(--line);
+    }
+  }
+
+  /* About page: a few paragraphs, then a row of photos */
+  .days-off {
+    display: grid;
+    gap: var(--line);
+
+    photo-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: calc(2 * var(--line)) clamp(1.5rem, 4vw, 3.5rem);
+      margin-top: var(--line);
+
+      @media (max-width: 800px) {
+        grid-template-columns: 1fr;
+      }
     }
   }
 
@@ -453,8 +470,12 @@
     }
   }
 
-  /* A printed photo, taped to the page */
+  /*
+    A printed photo, taped to the page. Photos are 3:2 unless you add
+    photo-square or photo-tall (4:5).
+  */
   .photo {
+    --photo-height: 66.9cqw;
     container-type: inline-size;
     position: relative;
     width: 100%;
@@ -479,10 +500,24 @@
       translate: -50% 0;
     }
 
-    /* 66.9% of the width keeps the photo's shape. round() makes it whole lines. */
+    &.photo-square {
+      --photo-height: 100cqw;
+    }
+
+    &.photo-tall {
+      --photo-height: 125cqw;
+      max-width: 26rem;
+    }
+
+    /* Tilt every second photo in a row the other way */
+    &:nth-child(even of .photo-square) {
+      rotate: -1.5deg;
+    }
+
+    /* cqw is a percentage of the photo's width. round() makes it whole lines. */
     img {
       width: 100%;
-      height: round(66.9cqw, var(--line));
+      height: round(var(--photo-height), var(--line));
       object-fit: cover;
     }
 
